@@ -1,0 +1,475 @@
+﻿@model List<APPDEV.Models.Notification>
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: white;
+        }
+        /* Notifications Container */
+        .notifications-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            max-width: 1400px;
+            margin: 30px auto;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        /* Notifications Main */
+        .notifications-main {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #2c1810;
+            margin-bottom: 30px;
+        }
+
+        /* Filters */
+        .notifications-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .filter-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+        }
+
+            .filter-btn.active {
+                color: #2c1810;
+                font-weight: 600;
+            }
+
+                .filter-btn.active::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -22px;
+                    left: 0;
+                    right: 0;
+                    height: 2px;
+                    background: #2c1810;
+                }
+
+        .sort-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+            .sort-btn ion-icon {
+                font-size: 18px;
+            }
+
+        /* Notifications List */
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+            .notification-item:hover {
+                background: #fafafa;
+                border-color: #F6A33C;
+                box-shadow: 0 2px 8px rgba(246, 163, 60, 0.1);
+            }
+
+            .notification-item.unread {
+                background: #FFF8DC;
+                border-left: 4px solid #F6A33C;
+            }
+
+        .notification-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .notification-icon ion-icon {
+                font-size: 28px;
+                color: #2c1810;
+            }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-text {
+            font-size: 15px;
+            color: #2c1810;
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+            .notification-text strong {
+                font-weight: 600;
+            }
+
+        .notification-message {
+            font-size: 14px;
+            color: #666;
+            margin: 8px 0;
+        }
+
+        .notification-time {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .mark-read-btn {
+            background: #F3E5AB;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: #460F02;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+            .mark-read-btn:hover {
+                background: #EE8212;
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        /* Service Sidebar */
+        .service-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+        }
+
+        .service-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+            .service-card-header ion-icon {
+                font-size: 24px;
+                color: #2c1810;
+            }
+
+            .service-card-header h3 {
+                font-size: 18px;
+                font-weight: 600;
+                color: #2c1810;
+            }
+
+        .service-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+            .service-card-content p {
+                font-size: 14px;
+                color: #666;
+            }
+
+        .service-stat {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+            .service-stat:last-child {
+                border-bottom: none;
+            }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c1810;
+            min-width: 40px;
+            padding-left: 35px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+            .empty-state ion-icon {
+                font-size: 64px;
+                color: #ddd;
+                margin-bottom: 20px;
+            }
+
+            .empty-state p {
+                font-size: 16px;
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 968px) {
+            .notifications-container {
+                grid-template-columns: 1fr;
+            }
+
+            .service-sidebar {
+                order: -1;
+            }
+        }
+    </style>
+}
+
+<!-- Notifications Container -->
+<div class="notifications-container">
+    <!-- Left Side - Notifications List -->
+    <div class="notifications-main">
+        <h1 class="page-title">Notifications</h1>
+
+        <div class="notifications-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="unread">Unread</button>
+            <button class="sort-btn" onclick="toggleSort()">
+                <ion-icon name="funnel-outline"></ion-icon>
+                Newest
+            </button>
+        </div>
+
+        <div class="notifications-list">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var notification in Model)
+                {
+                    var iconBg = notification.IsRead ? "#f0f0f0" : "#FFE5B4";
+                    var iconName = notification.Type == "message" ? "chatbubble-outline" :
+                    notification.Type == "alert" ? "alert-circle-outline" :
+                    notification.Type == "booking" ? "calendar-outline" :
+                    notification.Type == "worker-accepted" ? "checkmark-circle-outline" :
+                    notification.Type == "review" ? "star-outline" :
+                    notification.Type == "system" ? "megaphone-outline" :
+                    notification.Type == "booking-cancelled" ? "close-circle-outline" :
+                    "notifications-outline";
+
+                    <div class="notification-item @(notification.IsRead ? "" : "unread")"
+                         data-read="@notification.IsRead.ToString().ToLower()"
+                         data-timestamp="@notification.Timestamp.Ticks">
+                        <div class="notification-icon" style="background: @iconBg;">
+                            <ion-icon name="@iconName"></ion-icon>
+                        </div>
+                        <div class="notification-content">
+                            <div class="notification-text">
+                                <strong>@notification.Title</strong>
+                            </div>
+                            @if (!string.IsNullOrEmpty(notification.Content))
+                            {
+                                <div class="notification-message">@notification.Content</div>
+                            }
+                            <div class="notification-time">@GetTimeAgo(notification.Timestamp)</div>
+                        </div>
+                        @if (!notification.IsRead)
+                        {
+                            <form asp-action="MarkAsRead" method="post" style="margin: 0;">
+                                <input type="hidden" name="id" value="@notification.Id" />
+                                <button type="submit" class="mark-read-btn">Mark as Read</button>
+                            </form>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <ion-icon name="notifications-off-outline"></ion-icon>
+                    <p>No notifications yet</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Right Side - Stats & Info -->
+    <div class="service-sidebar">
+        <div class="service-card">
+            <div class="service-card-header">
+                <ion-icon name="stats-chart-outline"></ion-icon>
+                <h3>Notification Stats</h3>
+            </div>
+            <div class="service-card-content">
+                <div class="service-stat">
+                    <span class="stat-number">@(Model?.Count ?? 0)</span>
+                    <span class="stat-label">Total Notifications</span>
+                </div>
+                <div class="service-stat">
+                    <span class="stat-number">@(Model?.Count(n => !n.IsRead) ?? 0)</span>
+                    <span class="stat-label">Unread</span>
+                </div>
+                <div class="service-stat">
+                    <span class="stat-number">@(Model?.Count(n => n.IsRead) ?? 0)</span>
+                    <span class="stat-label">Read</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="service-card">
+            <div class="service-card-header">
+                <ion-icon name="information-circle-outline"></ion-icon>
+                <h3>Quick Info</h3>
+            </div>
+            <div class="service-card-content">
+                <p>Stay updated with all your notifications here. Mark them as read to keep your inbox organized.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const notificationItems = document.querySelectorAll('.notification-item');
+        let currentFilter = 'all';
+        let sortOrder = 'newest';
+
+        // Filter functionality
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.getAttribute('data-filter');
+                applyFilters();
+            });
+        });
+
+        // Sort functionality
+        function toggleSort() {
+            sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+            const sortBtn = document.querySelector('.sort-btn');
+            const iconName = sortOrder === 'newest' ? 'funnel-outline' : 'funnel-outline';
+            sortBtn.innerHTML = `<ion-icon name="${iconName}"></ion-icon> ${sortOrder.charAt(0).toUpperCase() + sortOrder.slice(1)}`;
+            applyFilters();
+        }
+
+        // Apply filters and sorting
+        function applyFilters() {
+            let visibleItems = [];
+
+            notificationItems.forEach(item => {
+                let show = false;
+                const isRead = item.getAttribute('data-read') === 'true';
+
+                if (currentFilter === 'all') {
+                    show = true;
+                } else if (currentFilter === 'unread') {
+                    show = !isRead;
+                }
+
+                if (show) {
+                    item.style.display = 'flex';
+                    visibleItems.push(item);
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Sort visible items
+            visibleItems.sort((a, b) => {
+                const timestampA = parseInt(a.getAttribute('data-timestamp'));
+                const timestampB = parseInt(b.getAttribute('data-timestamp'));
+
+                if (sortOrder === 'newest') {
+                    return timestampB - timestampA;
+                } else {
+                    return timestampA - timestampB;
+                }
+            });
+
+            // Reorder items in DOM
+            const notificationsList = document.querySelector('.notifications-list');
+            visibleItems.forEach(item => {
+                notificationsList.appendChild(item);
+            });
+        }
+    </script>
+}
+
+@functions {
+    private string GetTimeAgo(DateTime timestamp)
+    {
+        var timespan = DateTime.Now - timestamp;
+
+        if (timespan.TotalMinutes < 1) return "Just now";
+        if (timespan.TotalMinutes < 60) return $"{(int)timespan.TotalMinutes} mins ago";
+        if (timespan.TotalHours < 24) return $"{(int)timespan.TotalHours} hrs ago";
+        if (timespan.TotalDays < 7) return $"{(int)timespan.TotalDays} days ago";
+
+        return timestamp.ToString("MMM dd, yyyy");
+    }
+}

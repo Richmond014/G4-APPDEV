@@ -1,0 +1,534 @@
+﻿@model List<APPDEV.Models.Message>
+@{
+
+    ViewData["Title"] = "Messages";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HanapBuhay - Messages</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #ffffff;
+        }
+        /* Header */
+        .header {
+            background: linear-gradient(to right, #FFF8E7, #F6A33C);
+            padding: 20px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.40);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo img {
+            margin-top: -16px;
+            height: 100px;
+            width: auto;
+            margin-bottom: -40px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .header-container button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #460F02;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+            .header-container button:hover {
+                background: none;
+                transform: scale(1.1);
+            }
+
+            .header-container button ion-icon.active {
+                color: #460F02;
+                padding: 8px;
+                font-weight: bold;
+                border-bottom: 3px solid #460F02;
+            }
+
+            .header-container button ion-icon {
+                font-size: 28px;
+                color: #460F02;
+                transition: all 0.3s ease;
+            }
+
+        /* Chat Container */
+        .chat-container {
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            width: 100%;
+            height: calc(100vh - 140px);
+            margin: -15px;
+            background: white;
+            overflow: hidden;
+        }
+
+        /* Left Sidebar - Chat List */
+        .chat-sidebar {
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 25px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-left: 5px;
+        }
+
+            .chat-header h2 {
+                font-size: 28px;
+                font-weight: 700;
+                color: #2c1810;
+                margin-left: 50px;
+            }
+
+        .new-chat-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: #2c1810;
+            transition: transform 0.2s;
+        }
+
+            .new-chat-btn:hover {
+                transform: scale(1.1);
+            }
+
+        .search-box {
+            padding: 15px 25px;
+            border-bottom: 1px solid #e0e0e0;
+            margin-left: 50px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+            .search-input-wrapper ion-icon {
+                position: absolute;
+                left: 15px;
+                font-size: 20px;
+                color: #999;
+            }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+            .search-input:focus {
+                border-color: #F6A33C;
+            }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 25px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid #f5f5f5;
+            margin-left: 50px;
+        }
+
+            .chat-item:hover {
+                background: #f9f9f9;
+            }
+
+            .chat-item.active {
+                background: #FFF8E7;
+                border-left: 4px solid #F6A33C;
+            }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .chat-avatar ion-icon {
+                font-size: 28px;
+                color: #2c1810;
+            }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c1810;
+            margin-bottom: 4px;
+        }
+
+        .chat-preview {
+            font-size: 13px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Right Side - Chat Window */
+        .chat-window {
+            display: flex;
+            flex-direction: column;
+            background: #fafafa;
+        }
+
+        .chat-window-header {
+            padding: 24px 30px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .current-chat-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #90EE90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .current-chat-avatar ion-icon {
+                font-size: 26px;
+                color: #2c1810;
+            }
+
+        .current-chat-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c1810;
+            margin-bottom: 2px;
+        }
+
+        .current-chat-status {
+            font-size: 12px;
+            color: #4CAF50;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 70%;
+        }
+
+            .message.sent {
+                align-self: flex-end;
+                flex-direction: row-reverse;
+            }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #90EE90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .message-avatar ion-icon {
+                font-size: 20px;
+                color: #2c1810;
+            }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .message-sender {
+            font-size: 11px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: white;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #2c1810;
+        }
+
+        .message.sent .message-bubble {
+            background: #2c1810;
+            color: white;
+        }
+
+        .chat-input-area {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .attach-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #2c1810;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+            .attach-btn ion-icon {
+                font-size: 24px;
+                color: white;
+            }
+
+            .attach-btn:hover {
+                background: #3d2415;
+                transform: scale(1.05);
+            }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+            .chat-input:focus {
+                border-color: #F6A33C;
+            }
+
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+            .send-btn ion-icon {
+                font-size: 24px;
+                color: #460F02;
+            }
+
+            .send-btn:hover {
+                background: none;
+                transform: scale(1.1);
+            }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #999;
+        }
+
+            .empty-state ion-icon {
+                font-size: 80px;
+                margin-bottom: 20px;
+                color: #ddd;
+            }
+
+            .empty-state p {
+                font-size: 16px;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Left Sidebar -->
+        <div class="chat-sidebar">
+            <div class="chat-header">
+                <h2>Messages</h2>
+                <button class="new-chat-btn"><ion-icon name="create-outline"></ion-icon></button>
+            </div>
+
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <ion-icon name="search-outline"></ion-icon>
+                    <input type="text" class="search-input" placeholder="Search conversations...">
+                </div>
+            </div>
+
+            <div class="chat-list">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var msg in Model)
+                    {
+                        <div class="chat-item">
+                            <div class="chat-avatar">
+                                <ion-icon name="person-outline"></ion-icon>
+                            </div>
+                            <div class="chat-info">
+                                <div class="chat-name">@msg.Sender</div>
+                                <div class="chat-preview">@msg.Content</div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="empty-state">No conversations yet</p>
+                }
+            </div>
+        </div>
+
+        <!-- Right Side - Chat Window -->
+        <div class="chat-window">
+            <div class="chat-window-header">
+                <div class="current-chat-avatar">
+                    <ion-icon name="person-outline"></ion-icon>
+                </div>
+                <div class="current-chat-info">
+                    <h3>@ViewBag.Receiver</h3>
+                    <div class="current-chat-status">Active now</div>
+                </div>
+            </div>
+
+            <div class="chat-messages">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var msg in Model.Where(m => m.Sender == ViewBag.Receiver || m.Receiver == ViewBag.Receiver))
+                    {
+                        var isSentByYou = msg.Sender == "You";
+                        <div class="message @(isSentByYou ? "sent" : "")">
+                            <div class="message-avatar">
+                                <ion-icon name="person-outline"></ion-icon>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-sender">@msg.Sender</div>
+                                <div class="message-bubble">@msg.Content</div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <form asp-controller="Messaging" asp-action="Send" method="post" class="chat-input-area">
+                <button type="button" class="attach-btn">
+                    <ion-icon name="add-circle-outline"></ion-icon>
+                </button>
+                <input type="text" name="content" class="chat-input" placeholder="Type a message..." required />
+                <input type="hidden" name="receiver" value="@ViewBag.Receiver" />
+                <button type="submit" class="send-btn">
+                    <ion-icon name="send-outline"></ion-icon>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const chatItems = document.querySelectorAll('.chat-item');
+        const chatWindowHeader = document.querySelector('.current-chat-info h3');
+        const chatMessages = document.querySelector('.chat-messages');
+
+        chatItems.forEach(item => {
+            item.addEventListener('click', function() {
+                chatItems.forEach(el => el.classList.remove('active'));
+                this.classList.add('active');
+
+                const selectedName = this.querySelector('.chat-name').textContent;
+                chatWindowHeader.textContent = selectedName;
+
+                chatMessages.innerHTML = `
+                    <div class="message">
+                        <div class="message-avatar"><ion-icon name="person-outline"></ion-icon></div>
+                        <div class="message-content">
+                            <div class="message-sender">${selectedName}</div>
+                            <div class="message-bubble">${this.querySelector('.chat-preview').textContent}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>
